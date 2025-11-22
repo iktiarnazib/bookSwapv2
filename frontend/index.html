@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BookSwap Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #ff9a9e 0, #fad0c4 25%, transparent 55%),
+        radial-gradient(circle at bottom right, #a18cd1 0, #fbc2eb 25%, #8ec5fc 55%, #e0c3fc 80%);
+      background-color: #050816;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1120px;
+      position: relative;
+    }
+
+    /* floating blobs */
+    .blob {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(70px);
+      opacity: 0.7;
+      z-index: -2;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 260px;
+      height: 260px;
+      background: #ff6fd8;
+      top: -60px;
+      left: -40px;
+    }
+    .blob-2 {
+      width: 320px;
+      height: 320px;
+      background: #2af598;
+      bottom: -80px;
+      right: -40px;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0) translateX(0); }
+      to   { transform: translateY(-24px) translateX(16px); }
+    }
+
+    /* navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin-bottom: 18px;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.55);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .nav-logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top left, #facc15, #fb7185);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 16px rgba(251, 113, 133, 0.85);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.15s ease-out, color 0.15s ease-out;
+    }
+
+    .nav-links a:hover {
+      background: rgba(148, 163, 184, 0.25);
+      color: #f9fafb;
+    }
+
+    .nav-auth {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease-out;
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      border-color: rgba(236, 72, 153, 0.5);
+      color: #f9fafb;
+      box-shadow: 0 10px 24px rgba(236,72,153,0.55);
+    }
+
+    .nav-btn.primary:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 14px 32px rgba(236,72,153,0.7);
+    }
+
+    .nav-btn.ghost {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+    }
+
+    .nav-btn.ghost:hover {
+      background: rgba(15, 23, 42, 1);
+      border-color: rgba(248, 250, 252, 0.9);
+    }
+
+    .nav-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 12px;
+    }
+
+    .nav-user-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5, #a855f7);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    section {
+      border-radius: 24px;
+      padding: 22px 22px 26px;
+      backdrop-filter: blur(20px);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.08),
+        transparent 40%,
+        rgba(255,255,255,0.03)
+      );
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .section-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .section-pill {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148,163,184,0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 14px;
+    }
+
+    /* hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-heading {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #22c55e, #a855f7, #fb7185);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-text {
+      font-size: 13px;
+      color: #e5e7eb;
+      margin-top: 6px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .hero-side-card {
+      border-radius: 18px;
+      padding: 14px 14px 16px;
+      background: radial-gradient(circle at top left, rgba(248,250,252,0.1), rgba(15,23,42,0.98));
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 12px;
+      color: #d1d5db;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-side-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.95);
+      font-size: 11px;
+    }
+
+    /* about */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .about-card {
+      border-radius: 18px;
+      padding: 12px 13px;
+      background: radial-gradient(circle at top left, rgba(59,130,246,0.2), rgba(15,23,42,0.96));
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .about-card-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    /* swap layout - enlarged (Option B) */
+    .swap-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .swap-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-card {
+      border-radius: 18px;
+      padding: 18px 16px 20px;
+      background: radial-gradient(circle at top left, rgba(248,250,252,0.09), rgba(15,23,42,0.98));
+      border: 1px solid rgba(148,163,184,0.55);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    }
+
+    /* make the main swap card slightly taller / more dominant */
+    #swap .glass-card:first-child {
+      padding: 22px 18px 24px;
+      transform: scale(1.03);
+    }
+
+    .books-list {
+      margin-top: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .book-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 13px;
+    }
+
+    .book-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .book-title {
+      font-weight: 500;
+    }
+
+    .book-tag {
+      font-size: 11px;
+      color: #a5b4fc;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #f9fafb;
+      box-shadow: 0 10px 24px rgba(236,72,153,0.55);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 14px 32px rgba(236,72,153,0.7);
+    }
+
+    .btn-secondary {
+      background: rgba(15,23,42,0.96);
+      color: #e5e7eb;
+      border: 1px solid rgba(148,163,184,0.6);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15,23,42,1);
+      border-color: rgba(248,250,252,0.9);
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .label { font-size: 11px; color:#9ca3af; margin-bottom:3px; display:block; }
+
+    .input {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.97);
+      color:#f9fafb;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.16s ease-out;
+    }
+
+    .input::placeholder { color:#6b7280; }
+    .input:focus {
+      border-color: rgba(196,181,253,0.95);
+      box-shadow: 0 0 0 1px rgba(167,139,250,0.9);
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 3px;
+    }
+
+    /* contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .contact-item { font-size: 13px; margin-bottom: 8px; }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.97);
+      color: #f9fafb;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: rgba(196,181,253,0.95);
+      box-shadow: 0 0 0 1px rgba(167,139,250,0.9);
+    }
+
+    footer {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .nav-inner { flex-wrap: wrap; gap: 8px; }
+      .nav-links { display:none; }
+      section { padding: 18px 16px 22px; }
+      .hero-heading { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="page">
+    <!-- NAVBAR -->
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="nav-logo">
+          <div class="nav-logo-mark">📚</div>
+          <span>BookSwap Studio</span>
+        </div>
+        <nav class="nav-links">
+          <a href="#hero">Home</a>
+          <a href="#swap">Swap</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div id="nav-auth" class="nav-auth"></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section id="hero">
+        <div class="section-inner">
+          <div class="section-header">
+            <div class="section-title">Welcome to BookSwap</div>
+            <div class="section-pill"><span class="pill-dot"></span> Full-stack demo</div>
+          </div>
+          <div class="hero-grid">
+            <div>
+              <h1 class="hero-heading">
+                Learn <span class="hero-gradient">More</span>, Spend Less.
+              </h1>
+              <p class="section-subtitle">
+                A platform where you can exchange unlimited books you have already read
+                 for new ones waiting to be discovered. Expand your reading journey effortlessly, 
+                 we are here to help every step of the way.
+              </p>
+              <div class="hero-buttons">
+                <button class="nav-btn primary" onclick="scrollToSwap('login')">Start swapping</button>
+                <button class="nav-btn ghost" onclick="scrollToSection('about')">What is this?</button>
+              </div>
+              <p class="hero-text">
+                Sign in and start swapping books today.
+              </p>
+            </div>
+            <div>
+              <div class="hero-side-card">
+                <div class="hero-side-title">💎 How are we helping save millions? 💸</div>
+                <div class="hero-text">
+                  People choose our service because it helps them save thousands 
+                  of dollars while discovering unique books they may never have found 
+                  otherwise. We make reading more affordable and create a community 
+                  where everyone can enjoy great books without spending a fortune.
+                </div>
+                <div class="hero-pills">
+                  <div class="hero-pill">✅ Personalized Exchange</div>
+                  <div class="hero-pill">✅ Privacy and security</div>
+                  <div class="hero-pill">✅ access to books without spending $</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SWAP SECTION (now above About, bigger) -->
+      <section id="swap">
+        <div class="section-inner">
+          <div class="section-header">
+            <div class="section-title">Swap Books</div>
+            <div class="section-pill"><span class="pill-dot"></span> Secured by BookSwap™</div>
+          </div>
+          <p class="section-subtitle">
+            This is the interactive part of the website. Log in, choose a title, and submit a swap request.
+          </p>
+
+          <div class="swap-grid">
+            <div class="glass-card">
+              <div id="swap-app"></div>
+            </div>
+            <div class="glass-card">
+              <div class="section-subtitle" style="margin-bottom:8px;"> Your data is safe with us. Here is why we stand above our competitors:</div>
+              <ol style="font-size:13px; color:#d1d5db; padding-left:18px;">
+                <li>We do not SELL user data.</li>
+                <li>Continous improvement for you data safety.</li>
+                <li>Transparency on Swap.</li>
+                <li>Zero ads safety.</li>
+              </ol>
+              <p class="helper-text" style="margin-top:10px;">
+                Only one account per person is allowed. Many account by the same user may violate
+                the terms and condition of BookSwap™
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT (moved below swap) -->
+      <section id="about">
+        <div class="section-inner">
+          <div class="section-header">
+            <div class="section-title">About BookSwap</div>
+            <div class="section-pill">Established in 2025</div>
+          </div>
+          <p class="section-subtitle">
+            BookSwap is an online platform where students can exchange books with each other.
+Instead of buying new books, users can log in, browse available titles, and offer one of their own books in return.
+The system keeps track of each swap, including who traded which books, along with their contact details for completing the exchange.
+Your data is protected with us.
+          </p>
+
+          <div class="about-grid">
+            <div>
+              <div class="about-card">
+                <div class="about-card-title">What it does</div>
+                <p>
+                  BookSwap lets users exchange books quickly and easily by browsing available titles and proposing swaps.
+It simplifies book-sharing by keeping every request organized and saved for future reference.
+                </p>
+              </div>
+              <div class="about-card">
+                <div class="about-card-title">How safe are we?</div>
+                <p>
+                  User information is handled with care and stored only for swap purposes, keeping interactions controlled and transparent.
+No data is shared publicly, ensuring a safe and private swapping experience.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="about-card">
+                <div class="about-card-title">How we are better than others</div>
+                <p>
+                 <p>
+                  BookSwap focuses on simplicity, clarity, and a smooth user experience without unnecessary complexity.
+Users get a clean, direct, and dependable swapping system built around convenience and speed.
+                </p>
+                </p>
+              </div>
+              <div class="about-card">
+                <div class="about-card-title">Why it is important for a modern society</div>
+                <p>
+                  Book sharing reduces waste, promotes sustainability, and encourages a culture of reading.
+It supports community connection by making knowledge more accessible and affordable for everyone.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact">
+        <div class="section-inner">
+          <div class="section-header">
+            <div class="section-title">Contact & Information</div>
+            <div class="section-pill">We care about you</div>
+          </div>
+          <div class="contact-grid">
+            <div>
+              <p class="section-subtitle" style="margin-bottom:10px;">
+                Tell us what we can do to improve your experience in our website. Please include valid information
+                so we can get back to you.
+              </p>
+              <p>This project is for <strong>Tashin Hossain</strong> </p>
+              <p>-------------------------------</p>
+              <div class="contact-item"><strong>University:</strong> Premier University, Chittagong</div>
+              <div class="contact-item"><strong>Course Name:</strong> Internet Programming</div>
+              <div class="contact-item"><strong>Our Name and Rolls:</strong></div>
+              <div class="contact-item"> 0222310005101033 - Iktiar Nazib</div>
+              <div class="contact-item"> 0222320005101211 - Asaduzzaman</div>
+              <div class="contact-item"> 0222410005101025 - Abrar Haider</div>
+            </div>
+            <div>
+              <form id="contact-form">
+                <div class="form-group">
+                  <label class="label">Your name</label>
+                  <input id="contact-name" class="input" placeholder="Your full name">
+                </div>
+                <div class="form-group">
+                  <label class="label">Email</label>
+                  <input id="contact-email" class="input" placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                  <label class="label">Message</label>
+                  <textarea id="contact-message" placeholder="Write something about this project..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Send message</button>
+                <p class="helper-text">
+                  This is fully connected: it POSTs to <code>/api/contact</code> and stores data in SQLite.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      BookSwap Studio • Full-Stack Website
+    </footer>
+  </div>
+
+  <script>
+    const API_BASE = "/api";
+    const books = [
+      { title: "Harry Potter and the Sorcerer's Stone", tag: "Fantasy • Classic" },
+      { title: "The Alchemist", tag: "Inspirational" },
+      { title: "Atomic Habits", tag: "Self-improvement" },
+      { title: "Rich Dad Poor Dad", tag: "Finance" },
+      { title: "Think and Grow Rich", tag: "Mindset" },
+      { title: "The Subtle Art of Not Giving a F*ck", tag: "Modern Self-help" },
+      { title: "The Great Gatsby", tag: "Classic • Fiction" },
+{ title: "To Kill a Mockingbird", tag: "Classic • Social Justice" },
+{ title: "1984", tag: "Dystopian • Political" },
+{ title: "Brave New World", tag: "Dystopian • Sci-Fi" },
+{ title: "The Catcher in the Rye", tag: "Classic • Coming-of-age" },
+{ title: "The Hobbit", tag: "Fantasy • Adventure" },
+{ title: "The Lord of the Rings", tag: "Epic Fantasy" },
+{ title: "The Hunger Games", tag: "Dystopian • Action" },
+{ title: "The Fault in Our Stars", tag: "Romance • Drama" },
+{ title: "The Kite Runner", tag: "Drama • Historical" },
+{ title: "Sapiens", tag: "Non-fiction • History" },
+{ title: "Educated", tag: "Memoir • Inspirational" },
+{ title: "Becoming", tag: "Memoir • Inspiration" },
+{ title: "The 7 Habits of Highly Effective People", tag: "Self-improvement" },
+{ title: "Start With Why", tag: "Business • Leadership" },
+{ title: "Zero to One", tag: "Business • Startup" },
+{ title: "The Lean Startup", tag: "Startup • Productivity" },
+{ title: "The Power of Habit", tag: "Psychology • Self-help" },
+{ title: "Deep Work", tag: "Productivity • Focus" },
+{ title: "Grit", tag: "Mindset • Motivation" },
+{ title: "Man’s Search for Meaning", tag: "Philosophy • Psychology" },
+{ title: "Meditations", tag: "Philosophy • Stoicism" },
+{ title: "The Art of War", tag: "Strategy • Philosophy" },
+{ title: "The 48 Laws of Power", tag: "Strategy • Power" },
+{ title: "The Psychology of Money", tag: "Finance • Wealth" },
+{ title: "I Will Teach You To Be Rich", tag: "Finance • Money" },
+{ title: "The Intelligent Investor", tag: "Finance • Investing" },
+{ title: "A Brief History of Time", tag: "Science • Space" },
+{ title: "Astrophysics for People in a Hurry", tag: "Science • Space" },
+{ title: "The Universe in a Nutshell", tag: "Science • Physics" },
+{ title: "Dune", tag: "Sci-Fi • Epic" },
+{ title: "Ender's Game", tag: "Sci-Fi • Military" },
+{ title: "Ready Player One", tag: "Sci-Fi • Games" },
+{ title: "The Girl on the Train", tag: "Thriller • Mystery" },
+{ title: "Gone Girl", tag: "Thriller • Suspense" },
+{ title: "The Da Vinci Code", tag: "Thriller • Mystery" },
+{ title: "Sherlock Holmes: A Study in Scarlet", tag: "Detective • Mystery" },
+{ title: "The Silent Patient", tag: "Thriller • Psychological" },
+{ title: "A Man Called Ove", tag: "Fiction • Emotional" },
+{ title: "The Book Thief", tag: "Historical Fiction" },
+{ title: "All the Light We Cannot See", tag: "Historical Fiction" },
+{ title: "The Night Circus", tag: "Fantasy • Magical" },
+{ title: "The Name of the Wind", tag: "Fantasy • Epic" },
+{ title: "The Way of Kings", tag: "Fantasy • Epic" },
+{ title: "The Four Agreements", tag: "Spirituality • Wisdom" },
+{ title: "Think Again", tag: "Psychology • Mindset" },
+{ title: "Atomic Focus", tag: "Self-improvement • Productivity" }, 
+{ title: "Can't Hurt Me", tag: "Motivation • Memoir" },
+{ title: "The Mountain Is You", tag: "Self-help • Emotional Growth" }
+
+    ];
+
+    let swapApp = null;
+    let currentBookTitle = "";
+
+    function getUser() {
+      return localStorage.getItem("user");
+    }
+
+    function setUser(u) {
+      localStorage.setItem("user", u);
+      updateNav();
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      updateNav();
+      renderLogin();
+    }
+
+    function updateNav() {
+      const navAuth = document.getElementById("nav-auth");
+      if (!navAuth) return;
+      const user = getUser();
+
+      if (user) {
+        navAuth.innerHTML =
+          '<div class="nav-user-pill">' +
+          '<span class="nav-user-circle"></span>' +
+          '<span>' + user + '</span>' +
+          "</div>" +
+          '<button class="nav-btn ghost" onclick="logout()">Logout</button>';
+      } else {
+        navAuth.innerHTML =
+          '<button class="nav-btn primary" onclick="scrollToSwap(\'login\')">Login</button>' +
+          '<button class="nav-btn ghost" onclick="scrollToSwap(\'register\')">Register</button>';
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function scrollToSwap(mode) {
+      scrollToSection("swap");
+      if (mode === "login") renderLogin();
+      else if (mode === "register") renderRegister();
+    }
+
+    // ------------- SWAP APP RENDERS INTO #swap-app -------------
+
+    function renderLogin() {
+      if (!swapApp) return;
+      swapApp.innerHTML =
+        '<div class="section-header" style="margin-bottom:8px;">' +
+          '<div class="section-title" style="font-size:18px;">Login</div>' +
+        "</div>" +
+        '<p class="section-subtitle">Use your BookSwap account to access the shelf and your swap history.</p>' +
+        '<div class="form-group">' +
+          '<label class="label">Username</label>' +
+          '<input id="login-username" class="input" placeholder="e.g. iktiar">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label class="label">Password</label>' +
+          '<input id="login-password" class="input" type="password" placeholder="••••••••">' +
+        '</div>' +
+        '<button class="btn btn-primary" style="width:100%; margin-top:6px;" onclick="login()">Login</button>' +
+        '<p class="helper-text" style="margin-top:10px;">New here? ' +
+          '<a href="javascript:void(0)" style="color:#c4b5fd;" onclick="renderRegister()">Create an account</a>' +
+        '</p>';
+    }
+
+    function renderRegister() {
+      if (!swapApp) return;
+      swapApp.innerHTML =
+        '<div class="section-header" style="margin-bottom:8px;">' +
+          '<div class="section-title" style="font-size:18px;">Create account</div>' +
+        "</div>" +
+        '<p class="section-subtitle">Accounts are stored in the local SQLite database.</p>' +
+        '<div class="form-group">' +
+          '<label class="label">Username</label>' +
+          '<input id="reg-username" class="input" placeholder="Choose a username">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label class="label">Password</label>' +
+          '<input id="reg-password" class="input" type="password" placeholder="Choose a password">' +
+          '<p class="helper-text">For this project, passwords are stored as plain text.</p>' +
+        '</div>' +
+        '<button class="btn btn-primary" style="width:100%; margin-top:6px;" onclick="register()">Sign up</button>' +
+        '<p class="helper-text" style="margin-top:10px;">Already have an account? ' +
+          '<a href="javascript:void(0)" style="color:#c4b5fd;" onclick="renderLogin()">Back to login</a>' +
+        '</p>';
+    }
+
+    function renderHome() {
+      if (!swapApp) return;
+      const user = getUser();
+      if (!user) {
+        renderLogin();
+        return;
+      }
+
+      let booksHtml = "";
+      for (let i = 0; i < books.length; i++) {
+        booksHtml +=
+          '<div class="book-card">' +
+            '<div class="book-meta">' +
+              '<div class="book-title">' + books[i].title + '</div>' +
+              '<div class="book-tag">' + books[i].tag + '</div>' +
+            '</div>' +
+            '<button class="btn btn-primary" style="padding:7px 11px; font-size:12px;" onclick="renderSwap(' + i + ')">Swap</button>' +
+          '</div>';
+      }
+
+      swapApp.innerHTML =
+        '<div class="section-header" style="margin-bottom:8px;">' +
+          '<div class="section-title" style="font-size:18px;">Welcome, ' + user + '</div>' +
+          '<div style="display:flex; gap:8px;">' +
+            '<button class="btn btn-secondary" onclick="renderHistory()">History</button>' +
+            '<button class="btn btn-secondary" onclick="logout()">Logout</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="section-subtitle">Choose a book from the shelf and propose a swap.</p>' +
+        '<div class="books-list">' + booksHtml + '</div>';
+    }
+
+    function renderSwap(index) {
+      if (!swapApp) return;
+      const user = getUser();
+      if (!user) {
+        renderLogin();
+        return;
+      }
+      const book = books[index];
+      currentBookTitle = book.title;
+
+      swapApp.innerHTML =
+        '<div class="section-header" style="margin-bottom:8px;">' +
+          '<div class="section-title" style="font-size:18px;">Swap request</div>' +
+          '<button class="btn btn-secondary" onclick="renderHome()">Back</button>' +
+        '</div>' +
+        '<p class="section-subtitle">You are requesting: <strong>' + book.title + '</strong>.</p>' +
+        '<div class="form-group">' +
+          '<label class="label">Your book name</label>' +
+          '<input id="your-book" class="input" placeholder="Your book title">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label class="label">Home address</label>' +
+          '<input id="your-address" class="input" placeholder="House, street, city">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label class="label">Phone number</label>' +
+          '<input id="your-phone" class="input" placeholder="+8801601373444">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label class="label">Email address</label>' +
+          '<input id="your-email" class="input" placeholder="you@example.com">' +
+        '</div>' +
+        '<button class="btn btn-primary" style="width:100%; margin-top:4px;" onclick="confirmSwap()">Confirm swap</button>' +
+        '<p class="helper-text">All details are stored in SQLite as part of your swap record.</p>';
+    }
+
+    function renderHistory() {
+      if (!swapApp) return;
+      const user = getUser();
+      if (!user) {
+        renderLogin();
+        return;
+      }
+
+      swapApp.innerHTML =
+        '<div class="section-header" style="margin-bottom:8px;">' +
+          '<div class="section-title" style="font-size:18px;">Swap history</div>' +
+          '<button class="btn btn-secondary" onclick="renderHome()">Back</button>' +
+        '</div>' +
+        '<p class="section-subtitle">These entries come directly from the SQLite database.</p>' +
+        '<p class="helper-text" id="history-status">Loading...</p>' +
+        '<div class="books-list" id="history-list"></div>';
+
+      fetch(API_BASE + "/swaps/" + encodeURIComponent(user))
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          const status = document.getElementById("history-status");
+          const list = document.getElementById("history-list");
+          if (!data.success) {
+            if (status) status.textContent = "Failed to load history.";
+            return;
+          }
+          if (!data.swaps.length) {
+            if (status) status.textContent = "No swaps yet. Go make your first one!";
+            return;
+          }
+          if (status) status.style.display = "none";
+
+          let html = "";
+          data.swaps.forEach(function (s) {
+            html +=
+              '<div class="book-card">' +
+                '<div class="book-meta">' +
+                  '<div class="book-title">Gave: ' + s.giveBook + '</div>' +
+                  '<div class="helper-text">Received: ' + s.receiveBook + '</div>' +
+                  '<div class="helper-text">Address: ' + s.address + '</div>' +
+                  '<div class="helper-text">Phone: ' + s.phone + '</div>' +
+                  '<div class="helper-text">Email: ' + s.email + '</div>' +
+                  '<div class="helper-text">Time: ' + s.createdAt + '</div>' +
+                '</div>' +
+              '</div>';
+          });
+          list.innerHTML = html;
+        })
+        .catch(function (err) {
+          console.error(err);
+          const status = document.getElementById("history-status");
+          if (status) status.textContent = "Error loading history.";
+        });
+    }
+
+    // ---------- API CALLS ----------
+
+    function register() {
+      const u = document.getElementById("reg-username").value.trim();
+      const p = document.getElementById("reg-password").value.trim();
+      if (!u || !p) {
+        alert("Please fill all fields.");
+        return;
+      }
+
+      fetch(API_BASE + "/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: u, password: p })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.success) {
+            alert(data.message || "Registration failed");
+            return;
+          }
+          alert("Registered successfully! Please log in.");
+          renderLogin();
+        })
+        .catch(function () {
+          alert("Error registering.");
+        });
+    }
+
+    function login() {
+      const u = document.getElementById("login-username").value.trim();
+      const p = document.getElementById("login-password").value.trim();
+      if (!u || !p) {
+        alert("Please fill all fields.");
+        return;
+      }
+
+      fetch(API_BASE + "/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: u, password: p })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.success) {
+            alert(data.message || "Login failed");
+            return;
+          }
+          setUser(data.username);
+          renderHome();
+        })
+        .catch(function () {
+          alert("Error logging in.");
+        });
+    }
+
+    function confirmSwap() {
+      const user = getUser();
+      if (!user) {
+        renderLogin();
+        return;
+      }
+
+      const yourBook = document.getElementById("your-book").value.trim();
+      const address  = document.getElementById("your-address").value.trim();
+      const phone    = document.getElementById("your-phone").value.trim();
+      const email    = document.getElementById("your-email").value.trim();
+
+      if (!yourBook || !address || !phone || !email) {
+        alert("Please fill all fields.");
+        return;
+      }
+
+      fetch(API_BASE + "/swap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: user,
+          yourBook: yourBook,
+          websiteBook: currentBookTitle,
+          address: address,
+          phone: phone,
+          email: email
+        })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.success) {
+            alert(data.message || "Swap failed");
+            return;
+          }
+          alert(
+            "Swap submitted!\nYou give: " +
+            yourBook +
+            "\nYou receive: " +
+            currentBookTitle
+          );
+          renderHome();
+        })
+        .catch(function () {
+          alert("Error submitting swap.");
+        });
+    }
+
+    // ---------- CONTACT FORM (now connected to backend) ----------
+    function initContactForm() {
+      const form = document.getElementById("contact-form");
+      if (!form) return;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById("contact-name").value.trim();
+        const email = document.getElementById("contact-email").value.trim();
+        const message = document.getElementById("contact-message").value.trim();
+
+        if (!name || !email || !message) {
+          alert("Please fill all contact fields.");
+          return;
+        }
+
+        fetch(API_BASE + "/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, message })
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (!data.success) {
+              alert(data.message || "Could not save message.");
+              return;
+            }
+            alert("Your message was saved in the database!");
+            form.reset();
+          })
+          .catch(() => {
+            alert("Error contacting server.");
+          });
+      });
+    }
+
+    // ---------- INIT ----------
+    document.addEventListener("DOMContentLoaded", function () {
+      swapApp = document.getElementById("swap-app");
+      updateNav();
+      initContactForm();
+      if (getUser()) {
+        renderHome();
+      } else {
+        renderLogin();
+      }
+    });
+  </script>
+</body>
+</html>
